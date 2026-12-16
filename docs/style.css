@@ -52,20 +52,23 @@ select option{background:#fff;color:var(--ink)}
 .view svg:last-child{right:11px}
 #full{width:40px;background:transparent}
 .view:hover,#full:hover,#stagePlay:hover,#unfold:hover{background:white}
-#unfold,#spanMeter,.live .view,.live .key,#stagePlay{display:none}
+#unfold,#spanMeter,.key,#stagePlay{display:none}
+.atom-view .key{display:flex}
+#overlayNote{font-size:.77rem;color:#526550}
+.view select{field-sizing:content}
 .live #unfold{display:flex;gap:8px;padding:0 18px;background:white}
 .live #unfold:hover{color:#336750}
 .live #unfold[aria-pressed=true]{background:#336750;color:white}
-.live #spanMeter{display:grid;left:var(--edge);bottom:var(--edge);font-size:.86rem;color:#496153;grid-template-columns:auto 34px;align-items:center;gap:7px 12px;pointer-events:none;font-weight:600}
+.live:not(.atom-view) #spanMeter{display:grid;left:var(--edge);bottom:var(--edge);font-size:.86rem;color:#496153;grid-template-columns:auto 34px;align-items:center;gap:7px 12px;pointer-events:none;font-weight:600}
 #spanMeter strong{font:600 .92rem var(--mono);text-align:right;color:#254333}
 #spanMeter div{background:#c9d9be;border-radius:8px;height:4px;grid-column:1/-1;overflow:hidden}
 #spanMeter i{display:block;width:var(--length,19%);background:var(--accent);height:100%}
 .key,#spin{bottom:var(--edge);height:22px;font-size:.84rem;color:#496153;font-weight:600}
 .key{left:var(--edge);gap:20px;pointer-events:none}
 .key span{gap:8px}
-.key span:before{content:"";background:#9996ab;border-radius:50%;width:10px;height:10px}
-.key span:nth-child(2):before{background:#608ef3}
-.key span:nth-child(3):before{background:#fa7091}
+.key span:before{content:"";background:#9ca6b0;border-radius:50%;width:10px;height:10px}
+.key span:nth-child(2):before{background:#458afa}
+.key span:nth-child(3):before{background:#fa5c4a}
 .key span:nth-child(4):before{background:white}
 #sulfur[hidden]{display:none}
 #sulfur:before{background:#e8af23}
@@ -138,9 +141,10 @@ main{width:calc(100% - 28px)}header{height:64px}h1{font-size:1.19rem;gap:7px}h1 
 #stage{--edge:16px;border-radius:17px;height:clamp(330px,44svh,460px)}
 .protein{font-size:1.34rem}.engine{font-size:.76rem;margin-top:1px}.engine select{padding:0 15px 0 13px}
 .tools{gap:4px}.view,#full,.live #unfold{height:34px;font-size:.8rem}#full{width:30px}.live #unfold{padding:0 12px;gap:6px}
-.view svg:first-child,.fields svg:first-child{display:none}.view select{padding-left:11px;padding-right:24px}
+.view svg:first-child,.fields svg:first-child{display:none}.view select{padding-left:11px;padding-right:27px}
+.view svg:last-child{width:14px;right:8px}
 .key{font-size:.73rem;gap:9px}.key span{gap:5px}.key span:before{width:7px;height:7px}
-#spin{bottom:48px;font-size:.77rem;gap:6px}.live #spin{bottom:var(--edge)}
+#spin{bottom:48px;font-size:.77rem;gap:6px}.live:not(.atom-view) #spin{bottom:var(--edge)}
 .live #spanMeter{font-size:.76rem;gap:5px}
 .transport{flex-wrap:wrap;gap:11px;padding:13px 0 9px}.playback{width:100%;gap:13px}#timer{margin-left:auto}
 #play{width:105px;height:41px;gap:7px;border-radius:24px;font-size:.94rem;font-weight:650}#play span{display:inline}#play svg{width:16px}
@@ -153,7 +157,19 @@ main{width:calc(100% - 28px)}header{height:64px}h1{font-size:1.19rem;gap:7px}h1 
 #pads{grid-template-columns:repeat(5,1fr);gap:7px}#measure{font-size:.75rem}.seqHead{font-size:.87rem;gap:4px;flex-wrap:wrap}
 dialog{padding:22px}
 }
-@media(max-width:385px){.tempo label{font-size:0}#volume{width:40px}.volume{padding-left:6px}.headRight{gap:8px}.key{gap:6px}.key span{gap:3px}.view{width:98px}#measure{width:100%}.live #unfold svg{display:none}}
+@media(max-width:520px){
+  .tools{gap:6px;display:grid;grid-template-columns:auto auto}
+  .view{justify-self:end}
+  .live #unfold{grid-row:2;grid-column:1/-1;justify-self:end;height:30px}
+  #overlayNote{font-size:.72rem}
+}
+@media(max-width:385px){.tempo label{font-size:0}#volume{width:40px}.volume{padding-left:6px}.headRight{gap:8px}.key{gap:6px}.key span{gap:3px}.view{width:auto}#measure{width:100%}.live #unfold svg{display:none}}
+@media(max-width:350px){
+  #stage{--edge:11px}
+  .protein{font-size:1.05rem}
+  .key:has(#sulfur:not([hidden])){gap:4px;font-size:.62rem}
+  .tools{gap:3px}
+}
 
 .protein select{padding:0 24px 0 0;letter-spacing:-.055em;field-sizing:content}
 .protein svg{position:absolute;right:0;pointer-events:none}

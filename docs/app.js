@@ -69,8 +69,8 @@ function resetShape(){
   $('sulfur').hidden=!ensemble.atoms.some(a=>a[0]==='S');
   document.querySelector('.controls').classList.toggle('nmr',!live());
   document.querySelector('.controls').classList.toggle('fixed',!live()&&frames.length===1);
-  document.querySelector('.key').style.display=live()||$('view').selectedIndex===2?'none':'';
-  modelLabel();
+  scene.resetGeometry();
+  updateView();
   document.querySelector('.engine').classList.toggle('ready',live()&&ready);
   if(!live())return;
   if(!worker)loadEngine();
@@ -97,9 +97,14 @@ function updateMotion(dt){
   }
 }
 $('mode').onchange=resetShape;
-function modelLabel(){
+function updateView(){
+  const atoms=['sticks','space'].includes($('view').value);
+  $('stage').classList.toggle('atom-view',atoms);
+  $('overlayNote').hidden=!atoms||!live();
+  $('tip').hidden=true;
+  invalidate();
   $('stage').ariaLabel=ensemble.name+' viewer';
-  $('model').ariaLabel=ensemble.name+'. Drag or use arrow keys to rotate. Click '+(live()?'a bead':'an atom')+' to play its residue.';
+  $('model').ariaLabel=ensemble.name+'. Drag or use arrow keys to rotate. Click '+(atoms?'an atom':'the chain')+' to play its residue.';
 }
 function volume(){
   const val=+$('volume').value;
@@ -256,7 +261,7 @@ $('closeGuide').onclick=()=>$('guide').close();
 $('guide').onclick=e=>{if(e.target===$('guide')&&e.clientX<$('guide').getBoundingClientRect().left)$('guide').close()};
 function spin(state){rotation=state;$('spin').setAttribute('aria-checked',String(state))}
 spin(rotation);$('spin').onclick=()=>spin(!rotation);
-$('view').onchange=()=>{invalidate();document.querySelector('.key').style.display=$('view').selectedIndex===2?'none':''};
+$('view').onchange=updateView;
 $('full').onclick=()=>{
   const big=$('stage').classList.toggle('expanded');
   icon('full',big?'close':'expand');
@@ -316,7 +321,7 @@ function render(t){
   if(rotation&&running)scene.rotate(dt*.072,0);
   updateMotion(dt);
   const power=Math.exp(-Math.max(0,t-flashTime)/210);
-  scene.draw(frame,live()?2:$('view').selectedIndex,flash,power,live(),dt);
+  scene.draw(frame,$('view').value,flash,power,live(),dt);
   if(t-lastRead>75){
     lastRead=t;
     const {notes,span}=music();

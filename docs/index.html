@@ -6,11 +6,13 @@
 <title>Organic Sounds — Molecular Synthesizer</title>
 <meta name="description" content="Play Pin1 WW, Chignolin, Trp-cage and Villin as a molecular synthesizer. Explore how a protein's shape becomes pitch, tone and rhythm.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
-<script defer src="ensemble.js"></script>
-<script defer src="scene.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="ensemble.js?v=2"></script>
+<script defer src="geometry.js?v=2"></script>
+<script defer src="renderer.js?v=2"></script>
+<script defer src="scene.js?v=2"></script>
 <script defer src="synth.js"></script>
-<script defer src="app.js"></script>
+<script defer src="app.js?v=2"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -35,13 +37,14 @@
 <div class="volume"><button id="mute" aria-label="Mute" title="Mute"><svg><use href="#speaker"/></svg></button><input type="range" min="0" max="100" value="64" aria-label="Volume" id="volume"></div>
 </div>
 </header>
-<section id="stage" aria-label="Chignolin viewer">
-<canvas id="model" tabindex="0" aria-label="Chignolin. Drag or use arrow keys to rotate. Click an atom to play its residue."></canvas>
+<section id="stage" aria-label="Protein viewer">
+<canvas id="model" tabindex="0" aria-label="Drag or use arrow keys to rotate. Click an atom to play its residue."></canvas>
 <div class="molecule"><label class="protein"><select id="protein" aria-label="Protein"><option>Pin1 WW</option><option>Chignolin</option><option>Trp-cage</option><option>Villin HP35</option></select><svg><use href="#chev"/></svg></label>
-<label class="engine"><i></i><select aria-label="Motion source" id="mode"><option>Live LAMMPS</option><option>NMR ensemble</option></select><svg><use href="#chev"/></svg></label></div>
+<label class="engine"><i></i><select aria-label="Motion source" id="mode"><option>Live LAMMPS</option><option>NMR ensemble</option></select><svg><use href="#chev"/></svg></label>
+<span id="overlayNote" hidden>Illustrative atoms</span></div>
 <div class="tools">
+<label class="select view"><svg><use href="#mole"/></svg><select id="view" aria-label="Molecule view"><option value="beads">Beads</option><option value="ribbon">Ribbon</option><option value="sticks">Ball &amp; stick</option><option value="space">Space fill</option><option value="backbone">Backbone</option></select><svg><use href="#chev"/></svg></label>
 <button id="unfold" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="4" cy="12" r="2.5"/><circle cx="20" cy="12" r="2.5"/><path d="M7 12h10"/></svg><span>Unfold</span></button>
-<label class="select view"><svg><use href="#mole"/></svg><select id="view" aria-label="Molecule view"><option>Ball &amp; stick</option><option>Space fill</option><option>Backbone</option></select><svg><use href="#chev"/></svg></label>
 <button id="full" aria-label="Expand viewer" title="Expand viewer"><svg><use href="#expand"/></svg></button>
 </div>
 <div class="key"><span>Carbon</span><span>Nitrogen</span><span>Oxygen</span><span>Hydrogen</span><span id="sulfur" hidden>Sulfur</span></div>
@@ -78,6 +81,9 @@
 <button id="closeGuide" aria-label="Close"><svg><use href="#close"/></svg></button>
 <img src="mark.svg" width="43" alt=""><h2>How it works</h2>
 <p>Choose a protein by its name in the upper left. Press <strong>Play</strong> to hear it moving freely, or <strong>Unfold</strong> to pull its ends apart. Watch the end-to-end distance rise. <strong>Release</strong> lets the chain curl freely. Rewind restores its starting shape.</p>
+<h3>Five views of the same music</h3>
+<p><strong>Beads</strong> colors each step. <strong>Ribbon</strong> draws a smooth band along the chain, and <strong>Backbone</strong> shows its path through the alpha carbons. Switch to <strong>Ball &amp; stick</strong> or <strong>Space fill</strong> to see individual atoms. Click any view to play a residue.</p>
+<p>Live LAMMPS moves only the beads. In the atom views, the published atoms follow those beads as a visual overlay. Choose the NMR or PDB source under the protein name to explore the deposited structures.</p>
 <h3>Shape sets the notes</h3>
 <p><strong>Spatial</strong> visits each bead once per pass, favoring beads that come close across a fold. <strong>Chain</strong> follows the original residue order. Beads farther from the center play higher notes. As the ends spread apart, the sound brightens.</p>
 <h3>Rhythm and harmony</h3>

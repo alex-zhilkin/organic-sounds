@@ -20,7 +20,10 @@ function read(id,name){
   const bonds=[];
   frames[0].forEach((p,i,A)=>A.slice(0,i).forEach((q,j)=>{
     const h=Number(atoms[i][0]==='H')+Number(atoms[j][0]==='H');
-    if(h<2 && Math.hypot(...p.map((v,k)=>v-q[k]))<(h?1.18:1.72))bonds.push([i,j]);
+    // The shorter generic drawing cutoff left sulfur floating in the viewer.
+    const sulfur=atoms[i][0]==='S'||atoms[j][0]==='S';
+    const cutoff=h?1.18:sulfur?1.95:1.72;
+    if(h<2 && Math.hypot(...p.map((v,k)=>v-q[k]))<cutoff)bonds.push([i,j]);
   }));
   console.log(name,frames.length,atoms.length,bonds.length,ca.length);
   return {name,id,atoms,bonds,frames,ca,residues};

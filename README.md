@@ -14,6 +14,12 @@ Press **Play** and watch the highlighted bead. Click any bead to play it yoursel
 - **Motion** controls simulation speed independently of tempo. **Heat** adjusts random motion. Turn Motion down to zero to hold a shape.
 - **Pad** mutes or restores the background chords. Its slider sets their volume.
 
+## Choose a view
+
+Open **Beads** in the upper right to switch views while the same phrase plays. **Ribbon** follows the chain with a smooth, shaded band. **Backbone** traces the alpha carbons. **Ball & stick** shows individual atoms and their connections, and **Space fill** shows how the atoms pack together. Click the model in any view to play a residue.
+
+In **Live LAMMPS**, the atom views are illustrative. Groups of atoms follow the moving beads and may overlap or stretch apart. Choose **NMR ensemble** or **PDB structure** under the protein name for the reference coordinates.
+
 ## What the model means
 
 Live mode starts one bead at each alpha carbon. Neighboring beads are linked by springs, and a Langevin bath adds drag and random forces. The model uses reduced units and has no explicit water. It is a musical approximation and cannot predict protein folding.
@@ -43,6 +49,7 @@ The app source lives in `docs/`. The music and simulation checks use Node.js 22 
 
 ```sh
 node music.test.cjs
+node render.test.cjs
 node benchmark.mjs
 ```
 
