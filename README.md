@@ -1,0 +1,54 @@
+# Organic Sounds
+
+[Play the instrument](https://alex-zhilkin.github.io/organic-sounds/)
+
+Organic Sounds turns a moving protein shape into a melody with a soft chord underneath it. It runs in the browser using Web Audio, WebGL and LAMMPS compiled to WebAssembly.
+
+## Try it
+
+Press **Play** and watch the highlighted bead. Click any bead to play it yourself. Drag the model to rotate it.
+
+- **Spatial** follows nearby beads across folds. **Chain** plays them in sequence.
+- **Flow** builds a four-bar rhythm from the shape. Choose a fixed note division to keep a steady pulse.
+- **Unfold** pulls the ends apart. **Release** lets the chain move freely again. Listen for the filter opening as the chain stretches.
+- **Motion** controls simulation speed independently of tempo. **Heat** adjusts random motion. Turn Motion down to zero to hold a shape.
+- **Pad** mutes or restores the background chords. Its slider sets their volume.
+
+## What the model means
+
+Live mode starts one bead at each alpha carbon. Neighboring beads are linked by springs, and a Langevin bath adds drag and random forces. The model uses reduced units and has no explicit water. It is a musical approximation and cannot predict protein folding.
+
+Reference mode plays the deposited structures. Transitions between NMR models are interpolated for music and have no measured time order. Villin uses a single crystal structure.
+
+| Structure | Residues | RCSB Protein Data Bank |
+| --- | ---: | --- |
+| Pin1 WW domain | 39 | [1I6C](https://www.rcsb.org/structure/1I6C) |
+| Chignolin | 10 | [1UAO](https://www.rcsb.org/structure/1UAO) |
+| Trp-cage | 20 | [1L2Y](https://www.rcsb.org/structure/1L2Y) |
+| Villin HP35 | 35 | [1YRF](https://www.rcsb.org/structure/1YRF) |
+
+## Run locally
+
+The site is self-contained. Serve `docs/` over HTTP so the browser can load the simulation worker. For example, from the repository root with Python 3 installed, run
+
+```sh
+python -m http.server 8000 --directory docs
+```
+
+Open [localhost:8000](http://localhost:8000/). GitHub Pages publishes the same `docs/` directory on `main`.
+
+## Development
+
+The app source lives in `docs/`. The music and simulation checks use Node.js 22 or later. No dependency installation is needed.
+
+```sh
+node music.test.cjs
+node benchmark.mjs
+```
+
+Run `node prepare.cjs` to rebuild `docs/ensemble.js` from the PDB files in `data/`. Commit the rebuilt file along with any structure changes.
+
+## Credits
+
+- [LAMMPS](https://www.lammps.org/) runs in a Web Worker using the serial build of [lammps.js 1.6.2](https://www.npmjs.com/package/lammps.js/v/1.6.2). See the [upstream source and build scripts](https://github.com/andeplane/lammps.js/tree/c6e5499716c87ba688d60e9b90edbc49d5fb748c) and [bundled license](docs/engine/LICENSE).
+- [Manrope](https://github.com/googlefonts/manrope) is distributed under the [SIL Open Font License](docs/LICENSE).

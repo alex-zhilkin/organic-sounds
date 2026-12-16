@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organic Sounds — Molecular Synthesizer</title>
+<meta name="description" content="Play Pin1 WW, Chignolin, Trp-cage and Villin as a molecular synthesizer. Explore how a protein's shape becomes pitch, tone and rhythm.">
+<link rel="icon" href="mark.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="ensemble.js"></script>
+<script defer src="scene.js"></script>
+<script defer src="synth.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.4"/><path d="M12 16v-5m0-3h.01" stroke-width="2.3"/></symbol>
+<symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8q3.8 4 0 8m3-11q6 7 0 14"/></symbol>
+<symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 10 5 5m0-5-5 5"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="playIcon" viewBox="0 0 24 24"><path d="M5 4.25Q5 1 8 2.8l13 7.5q2.7 1.7 0 3.4L8 21.2Q5 23 5 19.75Z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke-width="5"/></symbol>
+<symbol id="restart" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.4 8.4 0 1 1 .7 6"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M2 12h3c3 0 2-9 5-9s1 18 4 18 2-9 5-9h3"/></symbol>
+<symbol id="notes" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17.7" rx="3" ry="2.4"/><ellipse cx="17" cy="15.7" rx="3" ry="2.4"/></symbol>
+<symbol id="mole" viewBox="0 0 24 24"><circle cx="6" cy="15" r="3.4"/><circle cx="12" cy="5" r="2.5"/><circle cx="18.5" cy="17" r="2.7"/><path d="m8 12 3-5m-1.5 9 6 .8M13 7l4 7"/></symbol>
+</defs></svg>
+<main>
+<header>
+<h1><img src="mark.svg" alt="">Organic Sounds</h1>
+<div class="headRight">
+<button id="how" aria-label="How it works"><svg><use href="#info"/></svg>How it works</button>
+<div class="volume"><button id="mute" aria-label="Mute" title="Mute"><svg><use href="#speaker"/></svg></button><input type="range" min="0" max="100" value="64" aria-label="Volume" id="volume"></div>
+</div>
+</header>
+<section id="stage" aria-label="Chignolin viewer">
+<canvas id="model" tabindex="0" aria-label="Chignolin. Drag or use arrow keys to rotate. Click an atom to play its residue."></canvas>
+<div class="molecule"><label class="protein"><select id="protein" aria-label="Protein"><option>Pin1 WW</option><option>Chignolin</option><option>Trp-cage</option><option>Villin HP35</option></select><svg><use href="#chev"/></svg></label>
+<label class="engine"><i></i><select aria-label="Motion source" id="mode"><option>Live LAMMPS</option><option>NMR ensemble</option></select><svg><use href="#chev"/></svg></label></div>
+<div class="tools">
+<button id="unfold" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="4" cy="12" r="2.5"/><circle cx="20" cy="12" r="2.5"/><path d="M7 12h10"/></svg><span>Unfold</span></button>
+<label class="select view"><svg><use href="#mole"/></svg><select id="view" aria-label="Molecule view"><option>Ball &amp; stick</option><option>Space fill</option><option>Backbone</option></select><svg><use href="#chev"/></svg></label>
+<button id="full" aria-label="Expand viewer" title="Expand viewer"><svg><use href="#expand"/></svg></button>
+</div>
+<div class="key"><span>Carbon</span><span>Nitrogen</span><span>Oxygen</span><span>Hydrogen</span><span id="sulfur" hidden>Sulfur</span></div>
+<div id="spanMeter"><span>End-to-end</span> <strong id="distance">6.6</strong><div><i></i></div></div>
+<button id="spin" role="switch" aria-checked="true">Auto-rotate <i></i></button>
+<button id="stagePlay" aria-label="Play"><svg><use href="#playIcon"/></svg></button>
+<div id="tip" hidden></div>
+</section>
+<div class="transport">
+<div class="playback">
+<button id="play" aria-label="Play"><svg><use href="#playIcon"/></svg><span>Play</span></button>
+<button id="reset" title="Rewind" aria-label="Rewind"><svg><use href="#restart"/></svg></button>
+<time id="timer">00:00</time>
+</div>
+<div class="fields">
+<label class="select"><svg><use href="#sound"/></svg><select id="voice" aria-label="Synth voice"><option>Warm Pluck</option><option>Glass Bells</option><option>Velvet Pad</option><option>Electric Keys</option></select><svg><use href="#chev"/></svg></label>
+<label class="select"><svg><use href="#notes"/></svg><select id="scale" aria-label="Scale"><option>D Minor</option><option>C Major</option><option>A Minor</option><option>G Pentatonic</option><option>E Dorian</option></select><svg><use href="#chev"/></svg></label>
+<div class="tempo"><button aria-label="Decrease tempo" id="minus">−</button><label><input id="bpm" type="number" aria-label="Tempo in beats per minute" value="88" min="40" max="200"> BPM</label><button aria-label="Increase tempo" id="plus">+</button></div>
+</div>
+</div>
+<section class="arrangement" aria-label="Arrangement">
+<label>Order <span class="select"><select id="order" aria-label="Note order"><option>Spatial</option><option>Chain</option></select><svg><use href="#chev"/></svg></span></label>
+<label>Rhythm <span class="select"><select id="rhythm" aria-label="Rhythm"><option value="0">Flow</option><option value="2">1/2</option><option value="3">1/3</option><option value="4">1/4</option><option value="8">1/8</option></select><svg><use href="#chev"/></svg></span></label>
+<div class="backing"><button id="padToggle" aria-label="Background pad" aria-pressed="true"><svg><use href="#speaker"/></svg>Pad</button><output id="chord">Dm9</output><input id="padLevel" type="range" min="0" max="100" value="48" aria-label="Background pad volume"></div>
+</section>
+<section class="controls" aria-label="Synth controls"></section>
+<details class="seq">
+<summary class="seqHead"><span>Residue sequence</span><svg><use href="#chev"/></svg><span id="measure"></span></summary>
+<div id="pads"></div>
+</details>
+<div id="error" role="alert" hidden></div>
+</main>
+<dialog id="guide">
+<button id="closeGuide" aria-label="Close"><svg><use href="#close"/></svg></button>
+<img src="mark.svg" width="43" alt=""><h2>How it works</h2>
+<p>Choose a protein by its name in the upper left. Press <strong>Play</strong> to hear it moving freely, or <strong>Unfold</strong> to pull its ends apart. Watch the end-to-end distance rise. <strong>Release</strong> lets the chain curl freely. Rewind restores its starting shape.</p>
+<h3>Shape sets the notes</h3>
+<p><strong>Spatial</strong> visits each bead once per pass, favoring beads that come close across a fold. <strong>Chain</strong> follows the original residue order. Beads farther from the center play higher notes. As the ends spread apart, the sound brightens.</p>
+<h3>Rhythm and harmony</h3>
+<p><strong>Flow</strong> plays four-bar phrases. The shape sets the opening pulse. The second bar changes it, the third brings it back, and the fourth adds a short fill. Compact shapes favor quicker notes. Choose 1/2, 1/3, 1/4 or 1/8 to lock in two, three, four or eight notes per bar.</p>
+<p>The background <strong>Pad</strong> fades between chords in your scale. The distance between the ends and the first note of each bar help choose the chord. Tap Pad to mute it, or use its slider to blend it with the lead.</p>
+<h3>Try it by ear</h3>
+<p>Turn <strong>Heat</strong> up for stronger random motion. Higher temperatures make it easier to escape a compact shape. <strong>Motion</strong> sets the simulation speed independently of tempo. Set it to zero to repeat a melody. Double-click a slider to reset it.</p>
+<h3>Two ways to move</h3>
+<p><strong>Live LAMMPS</strong> starts one bead at each alpha carbon. Springs hold neighbors together and weak attractions let the chain bunch up. A Langevin bath supplies drag and random kicks without explicit water. Heat and distance use reduced units. This musical model cannot predict protein folding.</p>
+<p><strong>NMR ensemble</strong> blends published shapes with no recorded time order. Villin’s <strong>PDB structure</strong> plays a fixed crystal structure. All sounds are synthesized.</p>
+<p class="source">Structures from RCSB PDB · <a href="https://www.rcsb.org/structure/1I6C" target="_blank" rel="noopener">Pin1 WW · 39 residues</a>, <a href="https://www.rcsb.org/structure/1UAO" target="_blank" rel="noopener">Chignolin · 10</a>, <a href="https://www.rcsb.org/structure/1L2Y" target="_blank" rel="noopener">Trp-cage · 20</a>, <a href="https://www.rcsb.org/structure/1YRF" target="_blank" rel="noopener">Villin HP35 · 35</a>. Powered by <a href="https://github.com/andeplane/lammps.js" target="_blank" rel="noopener">lammps.js</a> 1.6.2 · <a href="engine/LICENSE">License</a></p>
+</dialog>
+</body>
+</html>
+
+
