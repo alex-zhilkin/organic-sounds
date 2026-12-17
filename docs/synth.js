@@ -81,9 +81,39 @@ function arrangeBar(scale,lead,span,count,previousBar,locked){
   }
   return {...rhythm,chord};
 }
+function openAudioContext(){
+  // Safari's default ambient session can mute Web Audio in Silent Mode.
+  // Request the media route inside the tap, before opening the output device.
+  try{
+    if(navigator.audioSession)navigator.audioSession.type='playback';
+  }catch{
+    // Some embedded browsers expose a read-only session.
+  }
+  const Context=window.AudioContext||window.webkitAudioContext;
+  return new Context({latencyHint:'interactive'});
+}
+async function resumeAudio(ctx){
+  if(ctx.state==='running')return true;
+  // A browser waiting for another gesture can leave resume() pending.
+  let timer;
+  try{
+    await Promise.race([ctx.resume(),new Promise(resolve=>{timer=setTimeout(resolve,2500)})]);
+    return ctx.state==='running';
+  }catch{
+    return false;
+  }finally{
+    clearTimeout(timer);
+  }
+}
 function createSynth(){
-  const ctx=new AudioContext({latencyHint:'interactive'});
+  const ctx=openAudioContext();
   const gain=(v)=>{const g=ctx.createGain();g.gain.value=v;return g};
+  function pan(value){
+    if(!ctx.createStereoPanner)return gain(1);
+    const node=ctx.createStereoPanner();
+    node.pan.value=value;
+    return node;
+  }
   const bus=gain(1),master=gain(0),room=gain(0),echo=gain(0),repeats=gain(.31);
   const delay=ctx.createDelay(2),convolver=ctx.createConvolver(),compress=ctx.createDynamicsCompressor();
   const impulse=ctx.createBuffer(2,ctx.sampleRate*3,ctx.sampleRate);
@@ -125,11 +155,10 @@ function createSynth(){
     env.gain.setTargetAtTime(1,t,swell*.44);
     tones.forEach((midi,i)=>{
       for(const side of [-1,1]){
-        const osc=ctx.createOscillator(),panner=ctx.createStereoPanner();
+        const osc=ctx.createOscillator(),panner=pan(side*(i?.53:.12));
         osc.type=i?'triangle':'sine';
         osc.detune.value=side*(i?4.5:1.2);
         osc.frequency.value=440*2**((midi-69)/12);
-        panner.pan.value=side*(i?.53:.12);
         osc.connect(gain(i?.047:.079)).connect(panner).connect(filter);
         osc.start(t);oscillators.push(osc);
       }
@@ -156,8 +185,7 @@ function createSynth(){
     const pad=voice===2,pluck=voice===0;
     const length=(.32+params.Decay*.037)*(pad?1.75:pluck?.85:1.14);
     const attack=pad?.18:pluck?.006:.012;
-    const filter=ctx.createBiquadFilter(),stereo=ctx.createStereoPanner(),env=gain(0);
-    stereo.pan.value=note.pan;
+    const filter=ctx.createBiquadFilter(),stereo=pan(note.pan),env=gain(0);
     const tone=2**((params.Tone-50)/22);
     const cutoff=Math.min(14500,Math.max(330,note.freq*4*tone*2**((span/Math.sqrt(ensemble.ca.length/10)-6.65)*.118)));
     filter.frequency.setValueAtTime(cutoff,t);

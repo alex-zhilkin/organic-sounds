@@ -128,7 +128,7 @@ dialog p{line-height:1.55}
 .source{border-top:1px solid var(--line);margin-top:20px;padding-top:14px;font-size:.885rem;color:var(--soft)}
 a{color:#286147}
 #closeGuide{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:#ecf1e6}
-#error{position:fixed;bottom:20px;left:5%;background:#fff;color:#9c244b;padding:12px}
+#error{position:fixed;bottom:20px;left:5%;max-width:90%;z-index:9;background:#fff;color:#9c244b;padding:12px;pointer-events:none}
 @media(max-width:880px){
 main{width:94%}.fields,.playback{gap:8px}.fields>.select:first-child{width:162px}.fields>.select:nth-child(2){width:158px}
 .fields select{padding-left:31px;padding-right:23px;font-size:.9rem}.fields svg:first-child{left:5px;width:18px}.fields svg:last-child{right:4px}

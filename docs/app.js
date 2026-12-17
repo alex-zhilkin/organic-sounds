@@ -178,13 +178,36 @@ $('unfold').onclick=async()=>{
   pull(!pulling);
   if(!running)await toggle();
 };
+const audioHint='Audio paused. Tap Play to retry. If still silent, check media volume and Silent Mode.';
 async function unlock(){
   try{
-    if(!synth){synth=createSynth();settings();mixPad()}
-    if(synth.ctx.state!=='running')await synth.ctx.resume();
-    return true;
-  }catch(e){warn('Audio unavailable. Open this instrument in a browser with Web Audio.');return false}
+    if(!synth||synth.ctx.state==='closed'){
+      synth=createSynth();settings();mixPad();
+      synth.ctx.onstatechange=restorePlayback;
+    }
+    if(await resumeAudio(synth.ctx)){
+      if($('error').textContent===audioHint)$('error').hidden=true;
+      return true;
+    }
+  }catch(e){console.warn('Audio startup failed',e)}
+  warn(audioHint);
+  return false;
 }
+// iPadOS can interrupt the output on app switches or screen lock. Only
+// resume a previously playing instrument, never one the listener paused.
+let restoring=false;
+async function restorePlayback(){
+  if(!running||document.hidden||restoring||synth.ctx.state==='running')return;
+  restoring=true;
+  const ctx=synth.ctx;
+  const resumed=await resumeAudio(ctx);
+  restoring=false;
+  if(!resumed&&running&&!document.hidden&&ctx===synth.ctx&&ctx.state!=='running'){
+    pausePlayback();warn(audioHint);
+  }
+}
+document.addEventListener('visibilitychange',restorePlayback);
+window.addEventListener('pageshow',restorePlayback);
 function light(i){flash=i;flashTime=performance.now();invalidate()}
 async function pluck(i){
   if(i<0||!await unlock())return;
@@ -210,7 +233,7 @@ $('protein').onchange=()=>{
   $('reset').click();
 };
 function schedule(){
-  if(!running)return;
+  if(!running||synth.ctx.state!=='running')return;
   const now=synth.ctx.currentTime;
   if(next<now-.06)next=now+.01;
   while(next<now+.09){
@@ -239,15 +262,16 @@ function playUI(){
   }
   $('play').querySelector('span').textContent=running?'Pause':'Play';
 }
+function pausePlayback(){
+  running=false;elapsed+=synth.ctx.currentTime-start;
+  if(upcoming.length)phrase=upcoming[0].before;
+  upcoming=[];padRestart=true;synth.silence();
+  playUI();
+}
 async function toggle(){
-  if(!running){
-    if(!await unlock())return;
-    start=synth.ctx.currentTime;next=start+.02;running=true;schedule();
-  }else{
-    running=false;elapsed+=synth.ctx.currentTime-start;
-    if(upcoming.length)phrase=upcoming[0].before;
-    upcoming=[];padRestart=true;synth.silence();
-  }
+  if(running)return pausePlayback();
+  if(!await unlock()||running)return;
+  start=synth.ctx.currentTime;next=start+.02;running=true;schedule();
   playUI();
 }
 $('play').onclick=$('stagePlay').onclick=toggle;

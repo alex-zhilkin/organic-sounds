@@ -1,8 +1,32 @@
 'use strict';
 const fs=require('fs'),assert=require('node:assert/strict');
+const test=require('node:test');
+const vm=require('node:vm');
 const proteins=eval(fs.readFileSync('docs/ensemble.js','utf8')+'proteins');
 let ensemble;
 const {nextResidue,arrangeBar,score,harmonies,scales}=eval(fs.readFileSync('docs/synth.js','utf8')+';({nextResidue,arrangeBar,score,harmonies,scales})');
+test('Request media playback before creating the audio context, where supported',()=>{
+  const calls=[];
+  class Context {constructor(){calls.push('open')}}
+  const navigator={audioSession:{set type(value){calls.push(value)}}};
+  const open=vm.runInNewContext(fs.readFileSync('docs/synth.js','utf8')+';openAudioContext',
+    {navigator,window:{AudioContext:Context}});
+  assert(open() instanceof Context);
+  assert.deepEqual(calls,['playback','open']);
+  navigator.audioSession=Object.freeze({type:'auto'});
+  assert(open() instanceof Context);
+  delete navigator.audioSession;
+  assert(open() instanceof Context);
+});
+test('Only report successful playback if the audio context is running',async()=>{
+  const resume=vm.runInNewContext(fs.readFileSync('docs/synth.js','utf8')+';resumeAudio',
+    {setTimeout:fn=>setTimeout(fn,5),clearTimeout});
+  assert(await resume({state:'running'}));
+  assert(await resume({state:'interrupted',resume(){this.state='running'}}));
+  assert.equal(await resume({state:'suspended',resume(){return Promise.reject(new Error('blocked'))}}),false);
+  assert.equal(await resume({state:'interrupted',resume(){}}),false);
+  assert.equal(await resume({state:'suspended',resume(){return new Promise(()=>{})}}),false);
+});
 for(const [i,bank] of harmonies.entries()){
  const [root,...steps]=scales[i];
  for(const [name,...midi] of bank)for(const note of midi)assert(steps.includes((note-root+36)%12),name);
