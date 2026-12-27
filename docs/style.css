@@ -31,7 +31,7 @@ input[type=range]::-moz-range-thumb{border:0;background:var(--track);width:15px;
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #model{touch-action:none;cursor:grab;outline-offset:-4px}
 #model:active{cursor:grabbing}
-.molecule,.tools,.key,#spin,#stagePlay,#spanMeter{position:absolute}
+.molecule,.tools,.key,#spin,#stageControls,#spanMeter{position:absolute}
 .molecule{left:var(--edge);top:var(--edge);pointer-events:none}
 .protein{display:flex;position:relative;align-items:center;pointer-events:auto;font-size:clamp(1.55rem,2.2vw,2rem);letter-spacing:-.05em;line-height:1.14;font-weight:700}
 .engine{display:flex;pointer-events:auto;position:relative;align-items:center;margin-top:5px;width:max-content;font-weight:600;font-size:.86rem;color:#496153;height:28px}
@@ -52,7 +52,7 @@ select option{background:#fff;color:var(--ink)}
 .view svg:last-child{right:11px}
 #full{width:40px;background:transparent}
 .view:hover,#full:hover,#stagePlay:hover,#unfold:hover{background:white}
-#unfold,#spanMeter,.key,#stagePlay{display:none}
+#unfold,#spanMeter,.key,#stageControls{display:none}
 .atom-view .key{display:flex}
 #overlayNote{font-size:.77rem;color:#526550}
 .view select{field-sizing:content}
@@ -80,7 +80,9 @@ select option{background:#fff;color:var(--ink)}
 #spin[aria-checked=true] i:before{transform:translateX(14px)}
 #tip{position:absolute;pointer-events:none;background:#273a30ed;color:white;font-size:.84rem;padding:6px 10px;border-radius:6px}
 #stage.expanded{position:fixed;inset:0;z-index:8;border-radius:0;height:100dvh}
-.expanded #stagePlay{display:flex;bottom:60px;left:calc(50% - 22px);width:44px}
+.expanded #stageControls{display:flex;align-items:center;gap:10px;bottom:var(--edge);left:50%;transform:translateX(-50%)}
+.expanded.atom-view #stageControls{bottom:60px}
+#stagePlay{width:44px}
 body:has(.expanded){overflow:hidden}
 .transport{justify-content:space-between;gap:14px;padding:20px 0;border-bottom:1px solid var(--line)}
 .playback{gap:15px}
@@ -89,6 +91,18 @@ body:has(.expanded){overflow:hidden}
 #play:hover{background:#1e4e39}
 #play svg{width:21px;height:21px}
 #reset{width:34px;height:34px;border-radius:50%}
+#loop{gap:8px;width:124px;height:41px;border-radius:22px;background:#edf2e9;color:#2b5843;font-size:.88rem;font-weight:650;white-space:nowrap}
+#loop:hover{background:#e1ebdc}
+#stageControls #loop[data-mode=off]{background:#ffffffcb}
+#loop svg{width:18px;height:18px;stroke-width:2}
+#loop[data-mode=capture]{background:#fae6d8;color:#8c4328}
+#loop[data-mode=repeat]{background:#dbead7;color:#22593e}
+#loop[aria-pressed=true] .loopBars{
+  display:block;height:4px;margin-top:3px;border-radius:2px;
+  background:linear-gradient(to right,currentColor var(--progress,0%),#0002 var(--progress,0%));
+  mask:repeating-linear-gradient(90deg,#000 0 calc(25% - 2px),transparent calc(25% - 2px) 25%);
+}
+#loop[aria-pressed=true]>span{min-width:66px;line-height:1.15}
 #timer{font:500 1.13rem var(--mono);font-variant-numeric:tabular-nums}
 .fields{gap:clamp(16px,3vw,48px);font-size:.97rem;font-weight:650}
 .fields label:hover,#reset:hover,.tempo button:hover{background:#edf1e9}
@@ -129,11 +143,24 @@ dialog p{line-height:1.55}
 a{color:#286147}
 #closeGuide{position:absolute;top:18px;right:18px;width:36px;height:36px;border-radius:50%;background:#ecf1e6}
 #error{position:fixed;bottom:20px;left:5%;max-width:90%;z-index:9;background:#fff;color:#9c244b;padding:12px;pointer-events:none}
-@media(max-width:880px){
+@media(max-width:970px){
 main{width:94%}.fields,.playback{gap:8px}.fields>.select:first-child{width:162px}.fields>.select:nth-child(2){width:158px}
 .fields select{padding-left:31px;padding-right:23px;font-size:.9rem}.fields svg:first-child{left:5px;width:18px}.fields svg:last-child{right:4px}
 .tempo button{width:28px}.tempo{gap:1px}#play{width:45px;height:45px}#timer{font-size:1rem}
 #stage{--edge:21px;height:clamp(320px,48svh,500px)}.key{gap:13px}.controls{column-gap:36px}
+}
+@media(min-width:681px) and (max-width:835px){
+  .fields svg:first-child{display:none}
+  .fields select{padding-left:5px}
+  .fields>.select:nth-child(n){width:130px}
+  .fields,.playback,.transport{gap:5px}
+  .playback #loop{width:111px;font-size:.82rem;gap:6px}
+}
+@media(min-width:681px) and (max-width:720px){
+  .transport{flex-wrap:wrap;gap:9px;padding:14px 0}
+  .playback{gap:13px;width:100%}
+  .fields{width:100%;justify-content:space-between}
+  #timer{margin-left:auto}
 }
 @media(max-width:680px){
 main{width:calc(100% - 28px)}header{height:64px}h1{font-size:1.19rem;gap:7px}h1 img{width:31px}.headRight{gap:12px}
@@ -147,6 +174,9 @@ main{width:calc(100% - 28px)}header{height:64px}h1{font-size:1.19rem;gap:7px}h1 
 #spin{bottom:48px;font-size:.77rem;gap:6px}.live:not(.atom-view) #spin{bottom:var(--edge)}
 .live #spanMeter{font-size:.76rem;gap:5px}
 .transport{flex-wrap:wrap;gap:11px;padding:13px 0 9px}.playback{width:100%;gap:13px}#timer{margin-left:auto}
+#loop{width:112px;font-size:.82rem;gap:6px}
+.expanded #stageControls{bottom:64px}
+.expanded.atom-view #stageControls{bottom:86px}
 #play{width:105px;height:41px;gap:7px;border-radius:24px;font-size:.94rem;font-weight:650}#play span{display:inline}#play svg{width:16px}
 .fields{width:100%;justify-content:space-between;gap:3px}.fields>.select:nth-child(n){width:auto;min-width:0;height:34px}
 .fields select{padding:0 19px 0 0;font-size:.84rem;letter-spacing:-.035em}
@@ -164,8 +194,10 @@ dialog{padding:22px}
   #overlayNote{font-size:.72rem}
 }
 @media(max-width:385px){.tempo label{font-size:0}#volume{width:40px}.volume{padding-left:6px}.headRight{gap:8px}.key{gap:6px}.key span{gap:3px}.view{width:auto}#measure{width:100%}.live #unfold svg{display:none}}
+@media(max-width:385px){.playback{gap:7px}#play{width:89px}}
 @media(max-width:350px){
   #stage{--edge:11px}
+  #play{width:42px}#play span{display:none}
   .protein{font-size:1.05rem}
   .key:has(#sulfur:not([hidden])){gap:4px;font-size:.62rem}
   .tools{gap:3px}

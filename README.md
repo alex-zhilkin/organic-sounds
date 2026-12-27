@@ -14,6 +14,14 @@ Press **Play** and watch the highlighted bead. Click any bead to play it yoursel
 - **Motion** controls simulation speed independently of tempo. **Heat** adjusts random motion. Turn Motion down to zero to hold a shape.
 - **Pad** mutes or restores the background chords. Its slider sets their volume.
 
+## Loop a phrase
+
+When you hear a phrase you like, tap **Loop 4 bars** or press **L**. The instrument finishes the current bar and repeats it with the three preceding bars in order. Tap before the fourth bar and it finishes the first four. You can also start with **Loop 4 bars** instead of Play.
+
+The four marks fill in amber during capture and green during playback. Tap residues to improvise over the repeating melody and chords. Tempo, voice, effects, pad mix and camera controls stay live. Tap the loop button again to cancel capture or return to the simulation. Adjusting Heat, Motion or Unfold during replay also resumes live movement.
+
+The loop lives in this tab. It keeps the generated notes and a short history of the protein’s movement in memory. At each repeat the shape eases back over an eighth note. Manual taps stay outside the loop. Rewinding or changing the protein, motion source, scale, order or rhythm clears it.
+
 ## Choose a view
 
 Open **Beads** in the upper right to switch views while the same phrase plays. **Ribbon** follows the chain with a smooth, shaded band. **Backbone** traces the alpha carbons. **Ball & stick** shows individual atoms and their connections, and **Space fill** shows how the atoms pack together. Click the model in any view to play a residue.
@@ -49,6 +57,7 @@ The app source lives in `docs/`. The music and simulation checks use Node.js 22 
 
 ```sh
 node music.test.cjs
+node looper.test.cjs
 node render.test.cjs
 node benchmark.mjs
 ```

@@ -6,13 +6,14 @@
 <title>Organic Sounds — Molecular Synthesizer</title>
 <meta name="description" content="Play Pin1 WW, Chignolin, Trp-cage and Villin as a molecular synthesizer. Explore how a protein's shape becomes pitch, tone and rhythm.">
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 <script defer src="ensemble.js?v=2"></script>
 <script defer src="geometry.js?v=2"></script>
 <script defer src="renderer.js?v=2"></script>
 <script defer src="scene.js?v=2"></script>
 <script defer src="synth.js?v=3"></script>
-<script defer src="app.js?v=3"></script>
+<script defer src="looper.js?v=4"></script>
+<script defer src="app.js?v=4"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg"><defs>
@@ -25,6 +26,7 @@
 <symbol id="playIcon" viewBox="0 0 24 24"><path d="M5 4.25Q5 1 8 2.8l13 7.5q2.7 1.7 0 3.4L8 21.2Q5 23 5 19.75Z" fill="currentColor" stroke="none"/></symbol>
 <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M7 4v16M17 4v16" stroke-width="5"/></symbol>
 <symbol id="restart" viewBox="0 0 24 24"><path d="M3.5 4v6h6M4 10a8.4 8.4 0 1 1 .7 6"/></symbol>
+<symbol id="repeatIcon" viewBox="0 0 24 24"><path d="m14 2 3.5 3.5L14 9M17.5 5.5H8A5.5 5.5 0 0 0 2.5 11v2m7.5 9-3.5-3.5L10 15m-3.5 3.5H16a5.5 5.5 0 0 0 5.5-5.5v-2"/></symbol>
 <symbol id="sound" viewBox="0 0 24 24"><path d="M2 12h3c3 0 2-9 5-9s1 18 4 18 2-9 5-9h3"/></symbol>
 <symbol id="notes" viewBox="0 0 24 24"><path d="M9 17V6l11-2v11M9 10l11-2"/><ellipse cx="6" cy="17.7" rx="3" ry="2.4"/><ellipse cx="17" cy="15.7" rx="3" ry="2.4"/></symbol>
 <symbol id="mole" viewBox="0 0 24 24"><circle cx="6" cy="15" r="3.4"/><circle cx="12" cy="5" r="2.5"/><circle cx="18.5" cy="17" r="2.7"/><path d="m8 12 3-5m-1.5 9 6 .8M13 7l4 7"/></symbol>
@@ -50,13 +52,17 @@
 <div class="key"><span>Carbon</span><span>Nitrogen</span><span>Oxygen</span><span>Hydrogen</span><span id="sulfur" hidden>Sulfur</span></div>
 <div id="spanMeter"><span>End-to-end</span> <strong id="distance">6.6</strong><div><i></i></div></div>
 <button id="spin" role="switch" aria-checked="true">Auto-rotate <i></i></button>
-<button id="stagePlay" aria-label="Play"><svg><use href="#playIcon"/></svg></button>
+<div id="stageControls"><button id="stagePlay" aria-label="Play"><svg><use href="#playIcon"/></svg></button></div>
 <div id="tip" hidden></div>
 </section>
 <div class="transport">
 <div class="playback">
 <button id="play" aria-label="Play"><svg><use href="#playIcon"/></svg><span>Play</span></button>
 <button id="reset" title="Rewind" aria-label="Rewind"><svg><use href="#restart"/></svg></button>
+<button id="loop" aria-label="Loop 4 bars" aria-pressed="false" aria-keyshortcuts="L" data-mode="off" title="Repeat the latest four bars (L)">
+  <svg aria-hidden="true"><use href="#repeatIcon"/></svg>
+  <span><span id="loopLabel" aria-live="polite">Loop 4 bars</span><span class="loopBars" aria-hidden="true"></span></span>
+</button>
 <time id="timer">00:00</time>
 </div>
 <div class="fields">
@@ -81,6 +87,9 @@
 <button id="closeGuide" aria-label="Close"><svg><use href="#close"/></svg></button>
 <img src="mark.svg" width="43" alt=""><h2>How it works</h2>
 <p>Choose a protein by its name in the upper left. Press <strong>Play</strong> to hear it moving freely, or <strong>Unfold</strong> to pull its ends apart. Watch the end-to-end distance rise. <strong>Release</strong> lets the chain curl freely. Rewind restores its starting shape.</p>
+<h3>Catch a phrase</h3>
+<p>Tap <strong>Loop 4 bars</strong> or press <strong>L</strong> when you hear something you like. The current bar and the three before it will repeat with the protein’s movement. Tap early and the four marks fill as the first four bars play.</p>
+<p>Tap residues to play along without recording your taps. Change the tempo, voice or effects while the loop plays. Tap <strong>Looping</strong> or adjust Heat, Motion or Unfold to return to live music. Rewind or change the protein, source, scale, order or rhythm to clear the loop.</p>
 <h3>Five views of the same music</h3>
 <p><strong>Beads</strong> colors each step. <strong>Ribbon</strong> draws a smooth band along the chain, and <strong>Backbone</strong> shows its path through the alpha carbons. Switch to <strong>Ball &amp; stick</strong> or <strong>Space fill</strong> to see individual atoms. Click any view to play a residue.</p>
 <p>Live LAMMPS moves only the beads. In the atom views, the published atoms follow those beads as a visual overlay. Choose the NMR or PDB source under the protein name to explore the deposited structures.</p>
